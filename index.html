@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Archeyo — Archaeological Data Platform</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #232733;
+    --border: #2d3140;
+    --text: #e4e6ed;
+    --text-dim: #8b8fa3;
+    --accent: #c87a3c;
+    --accent-light: #e09550;
+    --accent-bg: rgba(200,122,60,0.1);
+    --green: #4ade80;
+    --green-bg: rgba(74,222,128,0.1);
+    --blue: #60a5fa;
+    --blue-bg: rgba(96,165,250,0.1);
+    --red: #f87171;
+    --red-bg: rgba(248,113,113,0.1);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167,139,250,0.1);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 260px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+  }
+
+  .sidebar-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-light));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .logo-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .project-selector {
+    margin-top: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    color: var(--text);
+    font-size: 13px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+  }
+
+  .project-selector:hover { border-color: var(--accent); }
+  .project-selector .label { color: var(--text-dim); font-size: 11px; }
+  .project-selector .name { font-weight: 600; margin-top: 2px; }
+
+  .nav { flex: 1; padding: 12px; overflow-y: auto; }
+
+  .nav-section { margin-bottom: 20px; }
+  .nav-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-dim);
+    padding: 0 12px;
+    margin-bottom: 6px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    color: var(--text-dim);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-decoration: none;
+  }
+
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--accent-bg); color: var(--accent-light); }
+  .nav-item .icon { width: 20px; text-align: center; font-size: 16px; }
+  .nav-item .badge {
+    margin-left: auto;
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  .sidebar-footer {
+    padding: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .user-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .user-pill:hover { background: var(--surface2); }
+
+  .avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .user-info .name { font-size: 13px; font-weight: 600; }
+  .user-info .role { font-size: 11px; color: var(--text-dim); }
+
+  /* Main content */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .topbar {
+    height: 56px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    flex-shrink: 0;
+  }
+
+  .topbar-left { display: flex; align-items: center; gap: 16px; }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .breadcrumb .sep { color: var(--text-dim); }
+  .breadcrumb .current { font-weight: 600; }
+
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+  .search-bar {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    color: var(--text);
+    font-size: 13px;
+    width: 260px;
+    outline: none;
+  }
+
+  .search-bar:focus { border-color: var(--accent); }
+  .search-bar::placeholder { color: var(--text-dim); }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  .icon-btn:hover { border-color: var(--accent); color: var(--text); }
+
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+  }
+
+  /* Stats grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .stat-card .stat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .stat-card .stat-label { font-size: 13px; color: var(--text-dim); }
+
+  .stat-card .stat-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    overflow: hidden;
+  }
+
+  .stat-card .stat-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+  }
+
+  .stat-card .stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -1px;
+  }
+
+  .stat-card .stat-change {
+    font-size: 12px;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .stat-card.orange .stat-icon { background: var(--accent-bg); }
+  .stat-card.green .stat-icon { background: var(--green-bg); }
+  .stat-card.blue .stat-icon { background: var(--blue-bg); }
+  .stat-card.purple .stat-icon { background: var(--purple-bg); }
+
+  /* Quick actions */
+  .quick-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .quick-action {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .quick-action:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+
+  .qa-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .qa-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .qa-title { font-size: 14px; font-weight: 600; }
+  .qa-desc { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+  /* AI Carousel */
+  .ai-panel {
+    background: linear-gradient(135deg, rgba(200,122,60,0.08), rgba(167,139,250,0.08));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .ai-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .ai-panel-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ai-badge {
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  .ai-panel-title { font-size: 15px; font-weight: 600; }
+
+  .carousel-controls {
+    display: flex;
+    gap: 8px;
+  }
+
+  .carousel-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.15s;
+  }
+
+  .carousel-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+  }
+
+  .carousel-track-wrapper {
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+  }
+
+  .carousel-track {
+    display: flex;
+    gap: 16px;
+    transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .ai-card {
+    min-width: calc(33.333% - 11px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .ai-card-img {
+    width: 100%;
+    height: 160px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .ai-card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+  }
+
+  .ai-card:hover .ai-card-img img {
+    transform: scale(1.05);
+  }
+
+  .ai-card-overlay {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    gap: 4px;
+  }
+
+  .ai-tag {
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 700;
+    backdrop-filter: blur(8px);
+  }
+
+  .ai-tag.high { background: rgba(74,222,128,0.85); color: #052e16; }
+  .ai-tag.medium { background: rgba(251,191,36,0.85); color: #422006; }
+  .ai-tag.low { background: rgba(248,113,113,0.85); color: #450a0a; }
+
+  .ai-card-body { padding: 14px; }
+  .ai-card-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .ai-card-conf { font-size: 12px; margin-bottom: 6px; }
+  .ai-card-conf.high { color: var(--green); }
+  .ai-card-conf.medium { color: #fbbf24; }
+  .ai-card-details { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+
+  .carousel-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 14px;
+  }
+
+  .carousel-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .carousel-dot.active {
+    background: var(--accent);
+    width: 24px;
+    border-radius: 4px;
+  }
+
+  /* Two-col layout */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 20px;
+  }
+
+  /* Table */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-title { font-size: 15px; font-weight: 600; }
+  .card-body { padding: 0; }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  th {
+    text-align: left;
+    padding: 10px 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-dim);
+    background: var(--surface2);
+  }
+
+  td {
+    padding: 12px 20px;
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+  }
+
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .find-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .find-thumb {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .find-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .find-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .find-tag.keramiek { background: var(--accent-bg); color: var(--accent); }
+  .find-tag.bot { background: var(--green-bg); color: var(--green); }
+  .find-tag.metaal { background: var(--blue-bg); color: var(--blue); }
+  .find-tag.steen { background: var(--purple-bg); color: var(--purple); }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 6px;
+  }
+
+  .status-dot.ai { background: var(--green); }
+  .status-dot.manual { background: var(--accent); }
+  .status-dot.pending { background: var(--text-dim); }
+
+  .btn {
+    padding: 9px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-light));
+    color: white;
+  }
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .btn-secondary {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-secondary:hover { border-color: var(--accent); }
+
+  .btn-group { display: flex; gap: 8px; }
+
+  /* Activity feed */
+  .activity-list { padding: 16px 20px; }
+
+  .activity-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .activity-item:last-child { border-bottom: none; }
+
+  .activity-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .activity-icon.photo { background: var(--blue-bg); color: var(--blue); }
+  .activity-icon.find { background: var(--accent-bg); color: var(--accent); }
+  .activity-icon.ai { background: var(--green-bg); color: var(--green); }
+  .activity-icon.sync { background: var(--purple-bg); color: var(--purple); }
+
+  .activity-text { font-size: 13px; line-height: 1.5; }
+  .activity-text strong { font-weight: 600; }
+  .activity-time { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+  /* Lightbox */
+  .lightbox {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.9);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+
+  .lightbox.active { display: flex; }
+
+  .lightbox-img {
+    max-width: 85vw;
+    max-height: 75vh;
+    object-fit: contain;
+    border-radius: var(--radius);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .lightbox-caption {
+    margin-top: 16px;
+    text-align: center;
+    max-width: 500px;
+  }
+
+  .lightbox-caption .title { font-size: 18px; font-weight: 700; }
+  .lightbox-caption .desc { font-size: 14px; color: var(--text-dim); margin-top: 4px; }
+
+  .lightbox-close {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(0,0,0,0.5);
+    color: white;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .lightbox-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(0,0,0,0.5);
+    color: white;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .lightbox-nav.prev { left: 24px; }
+  .lightbox-nav.next { right: 24px; }
+  .lightbox-nav:hover, .lightbox-close:hover { background: rgba(200,122,60,0.5); }
+
+  .lightbox-counter {
+    position: absolute;
+    bottom: 24px;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .two-col { grid-template-columns: 1fr; }
+    .quick-actions { grid-template-columns: 1fr; }
+    .ai-card { min-width: calc(100% - 0px); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <button class="lightbox-nav prev" onclick="navLightbox(-1)">‹</button>
+  <button class="lightbox-nav next" onclick="navLightbox(1)">›</button>
+  <img class="lightbox-img" id="lightbox-img" src="" alt="">
+  <div class="lightbox-caption">
+    <div class="title" id="lightbox-title"></div>
+    <div class="desc" id="lightbox-desc"></div>
+  </div>
+  <div class="lightbox-counter" id="lightbox-counter"></div>
+</div>
+
+<!-- Sidebar -->
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <div class="logo-icon">
+        <img src="https://images.unsplash.com/photo-1599930464865-3a55b28e7c20?w=64&h=64&fit=crop&crop=center" alt="Archeyo">
+      </div>
+      <span>Archeyo</span>
+    </div>
+    <div class="project-selector">
+      <div>
+        <div class="label">Project</div>
+        <div class="name">A1886 — Hof van Rijnsburg</div>
+      </div>
+      <span>▾</span>
+    </div>
+  </div>
+
+  <div class="nav">
+    <div class="nav-section">
+      <div class="nav-section-title">Overzicht</div>
+      <a class="nav-item active"><span class="icon">📊</span> Dashboard</a>
+      <a class="nav-item"><span class="icon">🗺️</span> Kaart<span class="badge">GIS</span></a>
+      <a class="nav-item"><span class="icon">📷</span> Foto's<span class="badge">2.847</span></a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">Veldwerk</div>
+      <a class="nav-item"><span class="icon">🔲</span> Werkputten</a>
+      <a class="nav-item"><span class="icon">📐</span> Vlakken</a>
+      <a class="nav-item"><span class="icon">🔵</span> Sporen</a>
+      <a class="nav-item"><span class="icon">🧱</span> Vullingen</a>
+      <a class="nav-item"><span class="icon">📏</span> Profielen</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">Vondsten</div>
+      <a class="nav-item"><span class="icon">🏺</span> Alle vondsten<span class="badge">342</span></a>
+      <a class="nav-item"><span class="icon">🤖</span> AI Determinatie</a>
+      <a class="nav-item"><span class="icon">📦</span> Dozen</a>
+      <a class="nav-item"><span class="icon">🧬</span> Monsters</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">Rapportage</div>
+      <a class="nav-item"><span class="icon">📋</span> Pakbon (SIKB)</a>
+      <a class="nav-item"><span class="icon">📄</span> Documenten</a>
+      <a class="nav-item"><span class="icon">✅</span> Datacontrole</a>
+      <a class="nav-item"><span class="icon">📤</span> Export</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">Beheer</div>
+      <a class="nav-item"><span class="icon">👥</span> Team</a>
+      <a class="nav-item"><span class="icon">🔗</span> QField Sync</a>
+      <a class="nav-item"><span class="icon">⚙️</span> Instellingen</a>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-pill">
+      <div class="avatar">YM</div>
+      <div class="user-info">
+        <div class="name">Y. Meijer</div>
+        <div class="role">Opgravingsleider</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Main content -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="breadcrumb">
+        <span class="sep">IDDDS</span>
+        <span class="sep">/</span>
+        <span class="current">A1886 — Hof van Rijnsburg</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <input class="search-bar" placeholder="🔍  Zoek op spoor, vondst, put..." />
+      <div class="icon-btn">🔔</div>
+      <div class="icon-btn">☁️</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card orange">
+        <div class="stat-header">
+          <span class="stat-label">Werkputten</span>
+          <div class="stat-icon">
+            <img src="https://images.unsplash.com/photo-1590012314607-cda9d9b699ae?w=72&h=72&fit=crop&crop=center" alt="">
+          </div>
+        </div>
+        <div class="stat-value">24</div>
+        <div class="stat-change" style="color:var(--green)">↑ 3 deze week</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-header">
+          <span class="stat-label">Sporen</span>
+          <div class="stat-icon">
+            <img src="https://images.unsplash.com/photo-1605725657590-b2ef37b007b0?w=72&h=72&fit=crop&crop=center" alt="">
+          </div>
+        </div>
+        <div class="stat-value">187</div>
+        <div class="stat-change" style="color:var(--green)">↑ 12 vandaag</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-header">
+          <span class="stat-label">Vondsten</span>
+          <div class="stat-icon">
+            <img src="https://images.unsplash.com/photo-1599930464865-3a55b28e7c20?w=72&h=72&fit=crop&crop=center" alt="">
+          </div>
+        </div>
+        <div class="stat-value">342</div>
+        <div class="stat-change" style="color:var(--green)">↑ 28 deze week</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-header">
+          <span class="stat-label">AI Gedetermineerd</span>
+          <div class="stat-icon" style="background: var(--purple-bg); font-size: 18px;">🤖</div>
+        </div>
+        <div class="stat-value">89%</div>
+        <div class="stat-change" style="color:var(--green)">305 van 342</div>
+      </div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="quick-actions">
+      <div class="quick-action">
+        <div class="qa-icon">
+          <img src="https://images.unsplash.com/photo-1508873535684-277a3cbcc4e8?w=96&h=96&fit=crop&crop=center" alt="">
+        </div>
+        <div>
+          <div class="qa-title">QField Sync</div>
+          <div class="qa-desc">Laatste sync: 14:32 — 3 nieuwe sporen</div>
+        </div>
+      </div>
+      <div class="quick-action">
+        <div class="qa-icon">
+          <img src="https://images.unsplash.com/photo-1599930464865-3a55b28e7c20?w=96&h=96&fit=crop&crop=center" alt="">
+        </div>
+        <div>
+          <div class="qa-title">Nieuwe vondst</div>
+          <div class="qa-desc">Registreer en laat AI determineren</div>
+        </div>
+      </div>
+      <div class="quick-action">
+        <div class="qa-icon">
+          <img src="https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=96&h=96&fit=crop&crop=center" alt="">
+        </div>
+        <div>
+          <div class="qa-title">Foto uploaden</div>
+          <div class="qa-desc">AI herkent materiaal & afmetingen</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Carousel -->
+    <div class="ai-panel">
+      <div class="ai-panel-header">
+        <div class="ai-panel-left">
+          <span class="ai-badge">AI DETERMINATIE</span>
+          <span class="ai-panel-title">Geanalyseerde vondsten — klik voor detail</span>
+        </div>
+        <div class="carousel-controls">
+          <button class="carousel-btn" onclick="moveCarousel(-1)">‹</button>
+          <button class="carousel-btn" onclick="moveCarousel(1)">›</button>
+        </div>
+      </div>
+      <div class="carousel-track-wrapper">
+        <div class="carousel-track" id="carousel">
+          <!-- Card 1 -->
+          <div class="ai-card">
+            <div class="ai-card-img" onclick="openLightbox(0)">
+              <img src="https://images.unsplash.com/photo-1599930464865-3a55b28e7c20?w=600&h=400&fit=crop&crop=center" alt="Steengoed">
+              <div class="ai-card-overlay">
+                <span class="ai-tag high">94%</span>
+              </div>
+            </div>
+            <div class="ai-card-body">
+              <div class="ai-card-title">Siegburg steengoed</div>
+              <div class="ai-card-conf high">✓ 94% zekerheid — Geaccepteerd</div>
+              <div class="ai-card-details">14e eeuw · Fragment drinkkan<br>Spoor 45 · Put 8 · Vlak 1</div>
+            </div>
+          </div>
+          <!-- Card 2 -->
+          <div class="ai-card">
+            <div class="ai-card-img" onclick="openLightbox(1)">
+              <img src="https://images.unsplash.com/photo-1590012314607-cda9d9b699ae?w=600&h=400&fit=crop&crop=center" alt="Bot">
+              <div class="ai-card-overlay">
+                <span class="ai-tag high">87%</span>
+              </div>
+            </div>
+            <div class="ai-card-body">
+              <div class="ai-card-title">Runderbot, femur proximaal</div>
+              <div class="ai-card-conf high">✓ 87% zekerheid — Geaccepteerd</div>
+              <div class="ai-card-details">Fragment · 12.3 cm<br>Spoor 12 · Put 3 · Vlak 2</div>
+            </div>
+          </div>
+          <!-- Card 3 -->
+          <div class="ai-card">
+            <div class="ai-card-img" onclick="openLightbox(2)">
+              <img src="https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=600&h=400&fit=crop&crop=center" alt="Munt">
+              <div class="ai-card-overlay">
+                <span class="ai-tag medium">72%</span>
+              </div>
+            </div>
+            <div class="ai-card-body">
+              <div class="ai-card-title">Koperen munt (oord)</div>
+              <div class="ai-card-conf medium">⚠ 72% zekerheid — Review nodig</div>
+              <div class="ai-card-details">17e-18e eeuw · Ø 2.1 cm<br>Spoor 67 · Put 14 · Vlak 1</div>
+            </div>
+          </div>
+          <!-- Card 4 -->
+          <div class="ai-card">
+            <div class="ai-card-img" onclick="openLightbox(3)">
+              <img src="https://images.unsplash.com/photo-1605725657590-b2ef37b007b0?w=600&h=400&fit=crop&crop=center" alt="Dakpan">
+              <div class="ai-card-overlay">
+                <span class="ai-tag high">91%</span>
+              </div>
+            </div>
+            <div class="ai-card-body">
+              <div class="ai-card-title">Dakpan, Romeins tegula</div>
+              <div class="ai-card-conf high">✓ 91% zekerheid — Geaccepteerd</div>
+              <div class="ai-card-details">1e-3e eeuw · Fragment met flens<br>Spoor 89 · Put 18 · Vlak 1</div>
+            </div>
+          </div>
+          <!-- Card 5 -->
+          <div class="ai-card">
+            <div class="ai-card-img" onclick="openLightbox(4)">
+              <img src="https://images.unsplash.com/photo-1569587112025-0d460e81a126?w=600&h=400&fit=crop&crop=center" alt="Pijpenkop">
+              <div class="ai-card-overlay">
+                <span class="ai-tag high">96%</span>
+              </div>
+            </div>
+            <div class="ai-card-body">
+              <div class="ai-card-title">Pijpenkop, Gouda</div>
+              <div class="ai-card-conf high">✓ 96% zekerheid — Geaccepteerd</div>
+              <div class="ai-card-details">18e eeuw · Compleet · Hielmerk<br>Spoor 34 · Put 11 · Vlak 1</div>
+            </div>
+          </div>
+          <!-- Card 6 -->
+          <div class="ai-card">
+            <div class="ai-card-img" onclick="openLightbox(5)">
+              <img src="https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?w=600&h=400&fit=crop&crop=center" alt="Vuursteen">
+              <div class="ai-card-overlay">
+                <span class="ai-tag medium">68%</span>
+              </div>
+            </div>
+            <div class="ai-card-body">
+              <div class="ai-card-title">Vuursteen, afslag</div>
+              <div class="ai-card-conf medium">⚠ 68% zekerheid — Review nodig</div>
+              <div class="ai-card-details">Mesolithicum? · 4.2 cm<br>Spoor 23 · Put 6 · Vlak 3</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="carousel-dots" id="carouselDots"></div>
+    </div>
+
+    <!-- Table + Activity -->
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Recente vondsten</span>
+          <div class="btn-group">
+            <button class="btn btn-secondary">Filters</button>
+            <button class="btn btn-primary">+ Nieuwe vondst</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <table>
+            <thead>
+              <tr>
+                <th>Vondst</th>
+                <th>Materiaal</th>
+                <th>Spoor</th>
+                <th>Determinatie</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="find-row">
+                    <div class="find-thumb"><img src="https://images.unsplash.com/photo-1599930464865-3a55b28e7c20?w=72&h=72&fit=crop&crop=center" alt=""></div>
+                    <strong>V342</strong>
+                  </div>
+                </td>
+                <td><span class="find-tag keramiek">Keramiek</span></td>
+                <td>S045 / P08</td>
+                <td>Siegburg steengoed, drinkkan</td>
+                <td><span class="status-dot ai"></span>AI ✓</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="find-row">
+                    <div class="find-thumb"><img src="https://images.unsplash.com/photo-1590012314607-cda9d9b699ae?w=72&h=72&fit=crop&crop=center" alt=""></div>
+                    <strong>V341</strong>
+                  </div>
+                </td>
+                <td><span class="find-tag bot">Bot</span></td>
+                <td>S012 / P03</td>
+                <td>Runderbot, femur prox.</td>
+                <td><span class="status-dot ai"></span>AI ✓</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="find-row">
+                    <div class="find-thumb"><img src="https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=72&h=72&fit=crop&crop=center" alt=""></div>
+                    <strong>V340</strong>
+                  </div>
+                </td>
+                <td><span class="find-tag metaal">Metaal</span></td>
+                <td>S067 / P14</td>
+                <td>Koperen munt (oord?)</td>
+                <td><span class="status-dot manual"></span>Review</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="find-row">
+                    <div class="find-thumb"><img src="https://images.unsplash.com/photo-1605725657590-b2ef37b007b0?w=72&h=72&fit=crop&crop=center" alt=""></div>
+                    <strong>V339</strong>
+                  </div>
+                </td>
+                <td><span class="find-tag keramiek">Keramiek</span></td>
+                <td>S045 / P08</td>
+                <td>Roodbakkend, grape frgm.</td>
+                <td><span class="status-dot ai"></span>AI ✓</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="find-row">
+                    <div class="find-thumb"><img src="https://images.unsplash.com/photo-1569587112025-0d460e81a126?w=72&h=72&fit=crop&crop=center" alt=""></div>
+                    <strong>V338</strong>
+                  </div>
+                </td>
+                <td><span class="find-tag steen">Steen</span></td>
+                <td>S023 / P06</td>
+                <td>Vuursteen, afslag</td>
+                <td><span class="status-dot ai"></span>AI ✓</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="find-row">
+                    <div class="find-thumb"><img src="https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?w=72&h=72&fit=crop&crop=center" alt=""></div>
+                    <strong>V337</strong>
+                  </div>
+                </td>
+                <td><span class="find-tag bot">Bot</span></td>
+                <td>S012 / P03</td>
+                <td>—</td>
+                <td><span class="status-dot pending"></span>Wacht</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Activiteit</span>
+        </div>
+        <div class="activity-list">
+          <div class="activity-item">
+            <div class="activity-icon sync">🔄</div>
+            <div>
+              <div class="activity-text"><strong>QField sync</strong> voltooid — 3 sporen, 12 hoogtes</div>
+              <div class="activity-time">14:32</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon ai">🤖</div>
+            <div>
+              <div class="activity-text"><strong>AI determinatie</strong> — V342 → Siegburg steengoed (94%)</div>
+              <div class="activity-time">14:28</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon photo">📷</div>
+            <div>
+              <div class="activity-text"><strong>R. Semeijn</strong> 8 foto's geüpload bij Put 14</div>
+              <div class="activity-time">14:15</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon find">🏺</div>
+            <div>
+              <div class="activity-text"><strong>Y. Meijer</strong> V340-V342 geregistreerd</div>
+              <div class="activity-time">13:50</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon ai">⚠️</div>
+            <div>
+              <div class="activity-text"><strong>AI review</strong> — V340 koperen munt, 72%</div>
+              <div class="activity-time">13:52</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon sync">📋</div>
+            <div>
+              <div class="activity-text"><strong>Pakbon</strong> SIKB0102 v3.1 geëxporteerd</div>
+              <div class="activity-time">12:00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Carousel
+let carouselPos = 0;
+const cardsPerView = 3;
+const totalCards = 6;
+const maxPos = totalCards - cardsPerView;
+
+function moveCarousel(dir) {
+  carouselPos = Math.max(0, Math.min(maxPos, carouselPos + dir));
+  updateCarousel();
+}
+
+function updateCarousel() {
+  const track = document.getElementById('carousel');
+  const cardWidth = track.children[0].offsetWidth + 16;
+  track.style.transform = `translateX(-${carouselPos * cardWidth}px)`;
+  updateDots();
+}
+
+function updateDots() {
+  const dots = document.getElementById('carouselDots');
+  dots.innerHTML = '';
+  for (let i = 0; i <= maxPos; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'carousel-dot' + (i === carouselPos ? ' active' : '');
+    dot.onclick = () => { carouselPos = i; updateCarousel(); };
+    dots.appendChild(dot);
+  }
+}
+
+updateDots();
+
+// Touch/swipe support
+let touchStartX = 0;
+document.querySelector('.carousel-track-wrapper').addEventListener('touchstart', e => {
+  touchStartX = e.touches[0].clientX;
+});
+document.querySelector('.carousel-track-wrapper').addEventListener('touchend', e => {
+  const diff = touchStartX - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 50) moveCarousel(diff > 0 ? 1 : -1);
+});
+
+// Lightbox
+const lightboxItems = [
+  { src: 'https://images.unsplash.com/photo-1599930464865-3a55b28e7c20?w=1200&h=800&fit=crop', title: 'Siegburg steengoed', desc: '14e eeuw · Fragment drinkkan · Spoor 45, Put 8, Vlak 1 · AI: 94%' },
+  { src: 'https://images.unsplash.com/photo-1590012314607-cda9d9b699ae?w=1200&h=800&fit=crop', title: 'Runderbot, femur proximaal', desc: 'Fragment · 12.3 cm · Spoor 12, Put 3, Vlak 2 · AI: 87%' },
+  { src: 'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=1200&h=800&fit=crop', title: 'Koperen munt (oord)', desc: '17e-18e eeuw · Ø 2.1 cm · Spoor 67, Put 14, Vlak 1 · AI: 72% — Review nodig' },
+  { src: 'https://images.unsplash.com/photo-1605725657590-b2ef37b007b0?w=1200&h=800&fit=crop', title: 'Dakpan, Romeins tegula', desc: '1e-3e eeuw · Fragment met flens · Spoor 89, Put 18, Vlak 1 · AI: 91%' },
+  { src: 'https://images.unsplash.com/photo-1569587112025-0d460e81a126?w=1200&h=800&fit=crop', title: 'Pijpenkop, Gouda', desc: '18e eeuw · Compleet · Hielmerk · Spoor 34, Put 11, Vlak 1 · AI: 96%' },
+  { src: 'https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?w=1200&h=800&fit=crop', title: 'Vuursteen, afslag', desc: 'Mesolithicum? · 4.2 cm · Spoor 23, Put 6, Vlak 3 · AI: 68% — Review nodig' },
+];
+
+let currentLightbox = 0;
+
+function openLightbox(idx) {
+  currentLightbox = idx;
+  renderLightbox();
+  document.getElementById('lightbox').classList.add('active');
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('active');
+}
+
+function navLightbox(dir) {
+  currentLightbox = (currentLightbox + dir + lightboxItems.length) % lightboxItems.length;
+  renderLightbox();
+}
+
+function renderLightbox() {
+  const item = lightboxItems[currentLightbox];
+  document.getElementById('lightbox-img').src = item.src;
+  document.getElementById('lightbox-title').textContent = item.title;
+  document.getElementById('lightbox-desc').textContent = item.desc;
+  document.getElementById('lightbox-counter').textContent = `${currentLightbox + 1} / ${lightboxItems.length}`;
+}
+
+// Keyboard nav
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('lightbox').classList.contains('active')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowLeft') navLightbox(-1);
+  if (e.key === 'ArrowRight') navLightbox(1);
+});
+
+// Click outside to close
+document.getElementById('lightbox').addEventListener('click', e => {
+  if (e.target === document.getElementById('lightbox')) closeLightbox();
+});
+</script>
+
+</body>
+</html>
